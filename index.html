@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A note for you</title>
+<meta name="claude:search" content="An interactive valentine that looks hand-drawn. A doodled pink envelope with a few hearts opens on a click and closes again on a click outside it, a note pops out asking May I be your valentine, and the No button keeps reappearing somewhere else until Yes is pressed. Yes opens a second page with two doodled hearts holding hands. Also known as: will you be my valentine page, runaway No button.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff1f3;--pen:#43212b;--pink:#ffb0c6;--dark:#f58fac;--red:#e2405f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--pen);font:700 22px/1.3 Gaegu,"Comic Sans MS",cursive;overflow:hidden}
+h1{margin:0;font-weight:700;line-height:1.05;text-wrap:balance}
+svg{fill:none;stroke:var(--pen);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px dashed var(--pen);outline-offset:4px}
+.b{min-width:84px;height:46px;padding:0 18px;color:var(--pen);background:#fff;border:2.5px solid var(--pen);border-radius:60px 14px 50px 18px/16px 50px 14px 60px;font-size:25px;line-height:1}
+.yes{background:var(--pink);transform:rotate(-2deg)}
+#no{transform:rotate(3deg)}
+@media (hover:hover){.b:hover{background:#ffe0e8}.yes:hover{background:var(--dark)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#ask{position:fixed;inset:0;display:grid;place-items:center;cursor:pointer;overflow:hidden}
+#ask.open{cursor:default}
+.env{--w:min(80vw,460px,72vh);position:relative;width:var(--w);height:calc(var(--w)*2/3);container-type:inline-size;transform:rotate(-2.5deg);transition:transform .8s ease}
+.open .env{transform:translateY(22%) rotate(-1deg)}
+.env>*{position:absolute}
+.back,.front{inset:0;width:100%;height:100%}
+.front{z-index:3;pointer-events:none}
+.flap{z-index:4;top:0;left:0;width:100%;height:66%;transform-origin:top;color:#ffc2d3}
+.flap svg{display:block;width:100%;height:100%}
+.open .flap{z-index:1;transform:translateY(6%) scaleY(-1);color:#f07f9f;animation:flap .7s ease-in-out}
+@keyframes flap{0%{transform:scaleY(1);z-index:4;color:#ffc2d3}50%{transform:scaleY(0);z-index:4;color:#ffc2d3}51%{z-index:1;color:#f07f9f}}
+.seal{transition:opacity .2s}
+.open .seal{opacity:0}
+.note{z-index:2;left:7%;top:7%;width:86%;height:86%;padding:4cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqw;text-align:center;background:#fff;border:2.5px solid var(--pen);border-radius:4px 9px 5px 12px/10px 4px 8px 5px;visibility:hidden}
+.note h1{font-size:clamp(33px,11.5cqw,54px);transform:rotate(-1.5deg)}
+.row{display:flex;gap:18px}
+.open .note{visibility:visible;z-index:5;transform:translateY(-26%) rotate(2.5deg) scale(1.12);animation:pop 1.25s .3s cubic-bezier(.3,.9,.4,1) backwards}
+@keyframes pop{0%{transform:none;z-index:2}50%{transform:translateY(-92%) rotate(-2deg);z-index:2}51%{z-index:5}82%{transform:translateY(-22%) rotate(3.5deg) scale(1.15)}}
+/* closing: note tucks back in, then the flap folds down */
+.closing .note{visibility:visible;animation:tuck .7s ease-in-out both}
+@keyframes tuck{0%{transform:translateY(-26%) rotate(2.5deg) scale(1.12);z-index:5}45%{transform:translateY(-92%) rotate(-2deg);z-index:5}46%{z-index:2}100%{transform:none;z-index:2}}
+.closing .flap{animation:shut .5s .55s ease-in-out both}
+@keyframes shut{0%{transform:translateY(6%) scaleY(-1);z-index:1;color:#f07f9f}50%{transform:scaleY(0);z-index:1;color:#f07f9f}51%{z-index:4;color:#ffc2d3}100%{transform:scaleY(1);z-index:4;color:#ffc2d3}}
+.closing .seal{opacity:0}
+#open{inset:-8px;z-index:6;border:0;background:none;padding:0}
+.open #open{display:none}
+.away{position:fixed;z-index:9;animation:plop .25s ease-out}
+@keyframes plop{from{transform:scale(.3)}}
+</style>
+<main id="ask">
+  <div class="env">
+    <svg class="back" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path d="M3 4Q150-2 297 3Q301 100 296 197Q150 202 4 196Q-1 100 3 4Z" fill="#e87696"/></svg>
+    <div class="flap"><svg viewBox="0 0 300 132" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M3 4Q150-2 297 3Q232 66 161 121Q150 129 140 120Q66 62 3 4Z" fill="currentColor"/>
+      <path class="seal" d="M151 145C131 131 122 118 125 106C129 95 145 96 150 109C156 94 173 96 175 108C176 121 164 134 149 146" fill="#e2405f"/>
+    </svg></div>
+    <div class="note" id="note" inert>
+      <h1 id="q">May I be your valentine?</h1>
+      <div class="row"><button class="b yes" id="yes">Yes</button><button class="b no" id="no">No</button></div>
+    </div>
+    <svg class="front" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M3 4Q74 62 140 115L160 114Q230 60 297 3Q301 100 296 197Q150 202 4 196Q-1 100 3 4Z" fill="#ffb0c6"/>
+      <path d="M5 195Q68 146 126 105M295 196Q236 150 175 106"/>
+      <path d="M41 136C27 126 20 117 23 109C26 102 37 103 40 112C45 101 57 104 57 112C57 121 49 129 40 137" fill="#e2405f" transform="rotate(-12 40 120)"/>
+      <path d="M252 158C241 150 236 143 238 137C241 131 249 132 251 139C255 130 264 133 264 139C264 146 258 152 251 159" fill="#fff" transform="translate(0 -28) rotate(14 251 145)"/>
+      <path d="M150 184C142 178 138 173 140 168C142 164 148 165 150 170C153 163 160 165 160 170C160 175 155 180 149 185" transform="rotate(-6 150 174)"/>
+    </svg>
+    <button id="open" aria-label="Open the envelope"></button>
+  </div>
+</main>
+
+<style>
+#yay{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,20px);padding:70px 20px 30px;text-align:center}
+#yay[hidden]{display:none}
+#yay h1{font-size:clamp(46px,11vw,76px);outline:0;transform:rotate(-2deg)}
+#yay p{margin:0;font-size:27px}
+#back{position:absolute;top:16px;left:16px}
+.pair{width:min(80vw,430px,75vh);height:auto}
+.pair{stroke-width:4}
+.l,.r{transform-box:fill-box;transform-origin:50% 100%;animation:sway .9s steps(2,jump-none) infinite alternate}
+.r{animation-direction:alternate-reverse}
+@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+</style>
+<section id="yay" hidden>
+  <button class="b" id="back">Back</button>
+  <svg class="pair" viewBox="0 0 400 220" role="img" aria-label="Two doodled hearts holding hands">
+    <path d="M160 128Q178 158 200 153Q226 157 241 124"/>
+    <g class="l"><path d="M92 160Q90 184 93 203L79 206M119 159Q122 182 118 204L133 205"/>
+      <path d="M106 177C62 142 27 104 35 62C43 28 92 25 105 66C120 22 170 28 175 63C180 107 143 148 103 179" fill="#e2405f"/>
+      <path d="M86 84v9M122 82v9M90 108Q104 124 120 106"/></g>
+    <g class="r"><path d="M285 162Q287 184 283 204L269 204M312 161Q309 183 313 203L327 207"/>
+      <path d="M298 178C257 147 224 109 229 69C236 33 283 30 297 68C309 27 362 28 367 67C371 108 336 146 296 180" fill="#ffb0c6"/>
+      <path d="M273 92Q279 82 286 91M311 90Q318 81 325 91M285 108Q299 123 314 107"/></g>
+    <path d="M200 60C189 52 185 45 187 39C190 33 198 34 200 41C204 32 213 35 213 41C213 48 207 54 199 61"/>
+  </svg>
+  <h1 id="yayh" tabindex="-1">Yay!! You said yes</h1>
+  <p>ok see you Feb 14th :)</p>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i),ask=$('ask'),note=$('note'),yes=$('yes');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let state='shut',no=$('no'),last=null;
+
+function openUp(){
+  state='moving';
+  ask.classList.add('open');
+  // buttons wake up once the note has landed, so a double click can't answer
+  setTimeout(()=>{note.inert=false;state='open'},calm?0:1400);
+}
+function closeUp(){
+  state='moving';
+  note.inert=true;
+  resetNo();
+  ask.classList.replace('open','closing');
+  setTimeout(()=>{ask.classList.remove('closing');state='shut'},calm?0:1100);
+}
+// put the No button back in its original spot
+function resetNo(){
+  if(no.classList.contains('away'))no.remove();
+  no=$('no');no.style.visibility='';last=null;
+}
+// closed: click anywhere opens it. open: click outside the envelope closes it
+document.addEventListener('click',e=>{
+  if(state==='shut')openUp();
+  else if(state==='open'&&!e.target.closest('.env,.b,#yay'))closeUp();
+});
+
+const hits=(x,y,w,h,r,g)=>x<r.right+g&&x+w>r.left-g&&y<r.bottom+g&&y+h>r.top-g;
+function place(b){
+  const w=b.offsetWidth,h=b.offsetHeight,m=14;
+  const avoid=[yes.getBoundingClientRect(),$('q').getBoundingClientRect()];
+  let x,y;
+  for(let i=0;i<200;i++){
+    x=m+Math.random()*(innerWidth-w-2*m);
+    y=m+Math.random()*(innerHeight-h-2*m);
+    const near=last&&Math.hypot(x-last.x,y-last.y)<140;
+    if(!near&&!avoid.some(r=>hits(x,y,w,h,r,10)))break;
+  }
+  last={x,y};
+  b.style.left=x+'px';b.style.top=y+'px';
+}
+function dodge(){
+  const r=no.getBoundingClientRect();
+  last={x:r.left,y:r.top};
+  if(no.id==='no')no.style.visibility='hidden';else no.remove();
+  no=document.createElement('button');
+  no.className='b no away';
+  no.textContent='No';
+  no.onclick=dodge;
+  document.body.append(no);
+  place(no);
+  no.focus({preventScroll:true});
+}
+no.onclick=dodge;
+addEventListener('resize',()=>{if(no.classList.contains('away'))place(no)});
+
+yes.onclick=()=>{
+  resetNo();
+  ask.inert=true;
+  $('yay').hidden=false;
+  $('yayh').focus({preventScroll:true});
+};
+
+$('back').onclick=()=>{
+  $('yay').hidden=true;
+  ask.inert=false;
+  yes.focus({preventScroll:true});
+};
+}
+</script>
+</body>
+</html>
