@@ -4,7 +4,6 @@ A little hand-drawn website that asks one question.
 
 Click the envelope and a note pops out: "May I be your valentine?" You can say yes. Saying no is harder, because the No button keeps showing up somewhere else.
 
-See it here: https://joelkishore33.github.io/ValentinesDayCard/
 
 How it works
 Click anywhere to open the envelope
